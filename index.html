@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoora HUB — Daily Performance Report Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">H</div>
+        <div class="brand-text">
+          <div class="brand-title">Hoora HUB</div>
+          <div class="brand-sub">Daily Ops Report</div>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview &amp; Upload</span>
+        </button>
+        <button class="nav-item" data-view="report">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>Full Daily Report</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          <span>Date History &amp; Trends</span>
+          <span class="nav-badge nav-badge-info hidden" id="historyBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="inspector">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>Data Inspector</span>
+        </button>
+        <button class="nav-item" data-view="audit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Validation &amp; Audit</span>
+          <span class="nav-badge hidden" id="auditBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-status">
+        <div class="status-title">Upload Checklist</div>
+        <div class="status-row" id="sideStatusPartner"><i class="sdot"></i><span>1. Partner Count</span></div>
+        <div class="status-row" id="sideStatusDetail"><i class="sdot"></i><span>2. Modified V1</span></div>
+        <div class="status-row" id="sideStatusOffHour"><i class="sdot"></i><span>3. Off Hour Logic</span></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="meta-note">All calculations run <strong>100% locally</strong> in your browser. Zero data leaves your PC.</div>
+        <div class="meta-note muted">All time values in <strong>minutes</strong></div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN AREA ==================== -->
+    <div class="main-wrap">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Overview &amp; Upload</h1>
+            <div class="date-strip">
+              <span class="date-label">Report Date:</span>
+              <select id="dateFilterSelect" class="date-select" title="Select a date to automatically fetch its data">
+                <option value="">No dates available</option>
+              </select>
+              <input type="date" id="dateCalendarInput" class="date-cal-input" title="Jump to any specific date" />
+              <span class="date-filter-pill hidden" id="dateFilterBadge"></span>
+              <span class="date-source" id="reportDateSource">No files loaded</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm hidden" id="btnSaveSnapshot" title="Save this date's report into local Date History">
+            <span>Save Date</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnSamplePack" title="Download 3 realistic multi-date sample .xlsx files to test date-wise filtering">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Sample Excel Pack</span>
+          </button>
+          <button class="btn btn-outline btn-sm" id="btnLoadDemo" title="Load illustrative example figures from your prompt">
+            <span>Load Demo</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnReset" title="Clear all uploaded files">
+            <span>Reset</span>
+          </button>
+          <button class="icon-btn theme-btn" id="themeToggle" title="Toggle Dark/Light Theme" aria-label="Toggle theme">🌙</button>
+        </div>
+      </header>
+
+      <!-- Demo Banner -->
+      <div class="demo-banner hidden" id="demoBanner">
+        <div>
+          <strong>DEMO MODE:</strong> Showing illustrative example figures (95 active partners · 51,840 available mins · 23.55% occupancy). Upload your 3 daily Excel files to generate live metrics.
+        </div>
+        <button class="btn btn-xs btn-outline" id="demoDismissReset">Clear Demo</button>
+      </div>
+
+      <!-- Content Scroll Area -->
+      <main class="content">
+
+        <!-- =============== VIEW 1: OVERVIEW & UPLOAD =============== -->
+        <section class="view active" id="view-overview">
+          <!-- Live Metabase Auto-Fetch Panel -->
+          <div class="card metabase-card" id="metabasePanel">
+            <div class="mb-head">
+              <div class="mb-title-group">
+                <div class="mb-icon">⚡</div>
+                <div>
+                  <h2 class="card-title">
+                    Live Metabase Auto-Sync
+                    <span class="mb-status-pill" id="mbStatusPill">Checking…</span>
+                  </h2>
+                  <p class="card-sub" id="mbSubText">Connected to your 3 Hoora public Metabase links — no Excel download or upload needed.</p>
+                </div>
+              </div>
+              <div class="mb-controls">
+                <select id="mbDateRange" class="date-select" style="min-width:130px" title="Date range parameter for Partner Count card">
+                  <option value="past7days" selected>Past 7 Days</option>
+                  <option value="past14days">Past 14 Days</option>
+                  <option value="past30days">Past 30 Days</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="btnFetchMetabase">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  <span>Fetch Live Data</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-cards-row">
+              <a class="mb-card-chip" id="mbChipPartner" href="https://metabase.admin.hoora.in/public/question/e03c8502-2d9f-4ac7-85c5-d746eb9986b0?date=past7days" target="_blank" rel="noopener">
+                <i class="mb-dot" id="mbDotPartner"></i>
+                <div>
+                  <div class="mb-chip-title">1. Partner Count</div>
+                  <div class="mb-chip-meta" id="mbMetaPartner">Ready to fetch</div>
+                </div>
+              </a>
+              <a class="mb-card-chip" id="mbChipDetail" href="https://metabase.admin.hoora.in/public/question/cdb834d9-809c-43b4-9296-bb9c23a8a4c3" target="_blank" rel="noopener">
+                <i class="mb-dot" id="mbDotDetail"></i>
+                <div>
+                  <div class="mb-chip-title">2. Modified V1</div>
+                  <div class="mb-chip-meta" id="mbMetaDetail">Ready to fetch</div>
+                </div>
+              </a>
+              <a class="mb-card-chip" id="mbChipOffHour" href="https://metabase.admin.hoora.in/public/question/2786f0a8-cbec-4012-8e17-053ad390c4e5" target="_blank" rel="noopener">
+                <i class="mb-dot" id="mbDotOffHour"></i>
+                <div>
+                  <div class="mb-chip-title">3. Off Hour Logic</div>
+                  <div class="mb-chip-meta" id="mbMetaOffHour">Ready to fetch</div>
+                </div>
+              </a>
+            </div>
+            <div class="mb-hint hidden" id="mbOfflineHint"></div>
+          </div>
+
+          <!-- Manual Excel Upload Fallback (Collapsible) -->
+          <details class="card upload-fallback" id="uploadFallback">
+            <summary class="fallback-summary">
+              <span>Manual Excel Upload <span class="opt-pill" style="background:var(--surface-3);color:var(--text-muted)">Fallback / Offline</span></span>
+              <span class="fallback-hint">Click to upload or drop .xlsx / .csv files manually</span>
+            </summary>
+            <div class="fallback-body">
+              <!-- Smart Multi-File Drop Zone -->
+              <div class="bulk-drop" id="bulkDrop">
+            <input type="file" id="bulkFileInput" accept=".xlsx,.xls,.csv" multiple hidden />
+            <div class="bulk-drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="bulk-drop-copy">
+              <div class="bulk-drop-title">Drop all 3 daily Excel files here at once</div>
+              <div class="bulk-drop-sub">Auto-detects <strong>Partner Count</strong>, <strong>Detail Summary – Modified / V1</strong>, and <strong>Off Hour Logic</strong> (<code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>). Or upload individually below.</div>
+            </div>
+            <button class="btn btn-primary" type="button" id="bulkBrowseBtn">Select Files</button>
+          </div>
+
+          <!-- 3 Individual Upload Slot Cards -->
+          <div class="upload-grid">
+            <!-- Slot 1 -->
+            <div class="upload-card" data-slot="partner" id="slot-partner">
+              <input type="file" id="input-partner" accept=".xlsx,.xls,.csv" hidden />
+              <div class="slot-head">
+                <span class="slot-num">FILE 1</span>
+                <span class="slot-badge" id="badge-partner">Missing</span>
+              </div>
+              <div class="slot-title">Detail Summary of Hub – Partner Count</div>
+              <div class="slot-hint">Column: <code>Active Partners (Available/Booked)</code> · 5 hubs</div>
+              <div class="slot-file-info" id="info-partner">No file uploaded yet</div>
+              <div class="slot-actions">
+                <button class="btn btn-sm btn-outline" type="button" data-browse="partner">Choose File</button>
+                <button class="btn btn-sm btn-ghost hidden" type="button" data-clear="partner" id="clear-partner">Remove</button>
+              </div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div class="upload-card" data-slot="detail" id="slot-detail">
+              <input type="file" id="input-detail" accept=".xlsx,.xls,.csv" hidden />
+              <div class="slot-head">
+                <span class="slot-num">FILE 2</span>
+                <span class="slot-badge" id="badge-detail">Missing</span>
+              </div>
+              <div class="slot-title">Detail Summary of Hub – Modified V1</div>
+              <div class="slot-hint">Columns: <code>Online Time Mins</code>, <code>Total Off Hours Mins</code>, bookings</div>
+              <div class="slot-file-info" id="info-detail">No file uploaded yet</div>
+              <div class="slot-actions">
+                <button class="btn btn-sm btn-outline" type="button" data-browse="detail">Choose File</button>
+                <button class="btn btn-sm btn-ghost hidden" type="button" data-clear="detail" id="clear-detail">Remove</button>
+              </div>
+            </div>
+
+            <!-- Slot 3 -->
+            <div class="upload-card" data-slot="offHour" id="slot-offHour">
+              <input type="file" id="input-offHour" accept=".xlsx,.xls,.csv" hidden />
+              <div class="slot-head">
+                <span class="slot-num">FILE 3</span>
+                <span class="slot-badge" id="badge-offHour">Missing</span>
+              </div>
+              <div class="slot-title">Off Hour Logic</div>
+              <div class="slot-hint">Column: <code>Off Hours Min</code> · summed across rows</div>
+              <div class="slot-file-info" id="info-offHour">No file uploaded yet</div>
+              <div class="slot-actions">
+                <button class="btn btn-sm btn-outline" type="button" data-browse="offHour">Choose File</button>
+                <button class="btn btn-sm btn-ghost hidden" type="button" data-clear="offHour" id="clear-offHour">Remove</button>
+              </div>
+            </div>
+          </div>
+            </div>
+          </details>
+
+          <!-- Optional Screenshot Override Accordion -->
+          <div class="card override-card">
+            <div class="card-head override-head">
+              <div>
+                <h2 class="card-title">Updated Hub-wise Partner Screenshot Override <span class="opt-pill">Optional</span></h2>
+                <p class="card-sub">When enabled, replaces Excel File 1 active partner counts completely. Sources are <strong>never mixed</strong>.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="overrideToggle" />
+                <span class="slider"></span>
+                <span class="switch-label" id="overrideStatusLabel">Using Excel File 1</span>
+              </label>
+            </div>
+            <div class="override-body hidden" id="overrideBody">
+              <div class="override-grid">
+                <div class="override-table-wrap">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th>Hub</th>
+                        <th class="num">Active Partners</th>
+                        <th class="num">On Leave</th>
+                        <th class="num">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overrideInputsBody"></tbody>
+                  </table>
+                </div>
+                <div class="screenshot-box">
+                  <input type="file" id="screenshotInput" accept="image/*" hidden />
+                  <div id="screenshotEmpty" class="screenshot-empty">
+                    <div class="screenshot-icon">📷</div>
+                    <div class="screenshot-title">Attach Screenshot for Side-by-Side Check</div>
+                    <div class="screenshot-sub">Upload an updated hub-wise screenshot image (or Ctrl+V paste) while verifying counts.</div>
+                    <button class="btn btn-sm btn-outline" type="button" id="screenshotBrowseBtn">Upload Screenshot</button>
+                  </div>
+                  <div id="screenshotPreviewWrap" class="screenshot-preview-wrap hidden">
+                    <img id="screenshotPreview" alt="Uploaded hub-wise active partner screenshot" />
+                    <button class="btn btn-xs btn-ghost" type="button" id="screenshotClearBtn">Remove Image</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Active Partners</div>
+              <div class="kpi-val" id="kpiActive">—</div>
+              <div class="kpi-sub" id="kpiActiveSub">5 hubs combined</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Working Time</div>
+              <div class="kpi-val" id="kpiTotalTime">—</div>
+              <div class="kpi-sub">Active × 600 mins</div>
+            </div>
+            <div class="kpi-card accent">
+              <div class="kpi-label">Available Working Time</div>
+              <div class="kpi-val" id="kpiAvailable">—</div>
+              <div class="kpi-sub" id="kpiAvailableSub">Capped + Missing − Off Hrs</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Received Bookings</div>
+              <div class="kpi-val" id="kpiReceived">—</div>
+              <div class="kpi-sub" id="kpiReceivedSub">Reconciliation pending</div>
+            </div>
+            <div class="kpi-card emerald">
+              <div class="kpi-label">Completed Time</div>
+              <div class="kpi-val" id="kpiCompleted">—</div>
+              <div class="kpi-sub" id="kpiCompletedSub">Bookings completed</div>
+            </div>
+            <div class="kpi-card hero">
+              <div class="kpi-label">Occupancy</div>
+              <div class="kpi-val" id="kpiOccupancy">—</div>
+              <div class="kpi-sub">Completed ÷ Available × 100</div>
+            </div>
+          </div>
+
+          <!-- Alert strip if any warnings/errors -->
+          <div id="overviewAlertStrip" class="alert-strip hidden"></div>
+
+          <!-- Charts Grid -->
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Occupancy Gauge</h2>
+                <span class="chip">Completed ÷ Available</span>
+              </div>
+              <div id="chartGauge"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Available Working Time Waterfall</h2>
+                <span class="chip">Minutes (600-min cap applied)</span>
+              </div>
+              <div id="chartWaterfall"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Hub-wise Partner Distribution</h2>
+                <span class="chip" id="hubChartChip">5 Required Hubs</span>
+              </div>
+              <div id="chartHubs"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Booking Classification Breakdown</h2>
+                <span class="chip" id="bookingChartChip">Count &amp; Minutes</span>
+              </div>
+              <div id="chartBookings"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============== VIEW 2: FULL DAILY REPORT =============== -->
+        <section class="view" id="view-report">
+          <div class="report-toolbar no-print">
+            <div>
+              <h2 class="card-title">Exact 6-Section Daily HUB Report</h2>
+              <p class="card-sub">Matches your established Hoora HUB reporting format verbatim. All time values in raw minutes.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button class="btn btn-primary btn-sm" id="btnCopyMd">Copy Markdown</button>
+              <button class="btn btn-outline btn-sm" id="btnExportExcel">Export Excel (.xlsx)</button>
+              <button class="btn btn-ghost btn-sm" id="btnPrint">Print / PDF</button>
+            </div>
+          </div>
+
+          <article class="report-paper" id="reportPaper">
+            <div class="report-empty" id="reportEmptyState">
+              <div class="empty-icon">📊</div>
+              <h3>No report generated yet</h3>
+              <p>Upload all 3 Excel files on the <strong>Overview &amp; Upload</strong> tab (or click <strong>Load Demo</strong>) to generate your complete 6-section daily report.</p>
+              <button class="btn btn-primary btn-sm" id="goUploadBtn">Go to Upload</button>
+            </div>
+            <div id="reportContent" class="hidden"></div>
+          </article>
+        </section>
+
+        <!-- =============== VIEW 3: DATE HISTORY & TRENDS =============== -->
+        <section class="view" id="view-history">
+          <div class="report-toolbar">
+            <div>
+              <h2 class="card-title">Date-wise Reports &amp; Occupancy Trends</h2>
+              <p class="card-sub">Combines every date discovered inside uploaded multi-date Excel files plus your saved daily reports. Click any row to load that date's full report.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button class="btn btn-outline btn-sm" id="btnExportAllDates">Export All Dates (.xlsx)</button>
+              <button class="btn btn-ghost btn-sm" id="btnClearHistory">Clear Saved History</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Occupancy % Trend by Date</h3>
+              <span class="chip" id="trendChip">All Available Dates</span>
+            </div>
+            <div id="chartDateTrend"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Date-wise Comparison Table</h3>
+              <span class="chip">Click a date to view</span>
+            </div>
+            <div class="preview-scroll" id="historyTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- =============== VIEW 4: DATA INSPECTOR & MAPPING =============== -->
+        <section class="view" id="view-inspector">
+          <div class="inspector-intro card">
+            <h2 class="card-title">Worksheet &amp; Column Mapping Inspector</h2>
+            <p class="card-sub">Columns are auto-detected dynamically by name — never by fixed position. If a workbook layout changes, override the sheet or column below and the entire report recalculates immediately.</p>
+          </div>
+          <div id="inspectorContainer"></div>
+        </section>
+
+        <!-- =============== VIEW 4: VALIDATION & AUDIT =============== -->
+        <section class="view" id="view-audit">
+          <div id="auditContainer"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Local Offline SheetJS Library -->
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="calculator.js"></script>
+  <script src="parser.js"></script>
+  <script src="charts.js"></script>
+  <script src="sampleData.js"></script>
+  <script src="exporter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
